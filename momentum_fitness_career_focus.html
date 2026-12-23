@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B0D10">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Momentum">
+    <title>Momentum — Fitness & Career Focus</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg-main: #0B0D10;
+            --bg-card: #14181F;
+            --bg-card-hover: #1A1F28;
+            --border-subtle: rgba(255, 255, 255, 0.07);
+            --accent: #10B981;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-border: rgba(16, 185, 129, 0.35);
+            --text-primary: #F8FAFC;
+            --text-muted: #94A3B8;
+        }
+
+        /* Penalty / Accountability Alert Mode */
+        body.penalty-active {
+            --accent: #EF4444;
+            --accent-soft: rgba(239, 68, 68, 0.15);
+            --accent-border: rgba(239, 68, 68, 0.45);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        .accent-text {
+            color: var(--accent);
+            transition: color 0.3s ease;
+        }
+
+        .accent-bg {
+            background-color: var(--accent);
+            transition: background-color 0.3s ease;
+        }
+
+        .accent-soft-bg {
+            background-color: var(--accent-soft);
+            border-color: var(--accent-border);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .ring-progress {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+        }
+
+        .tab-panel {
+            animation: fadeUp 0.18s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased pb-24">
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Install on Phone Modal -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="card rounded-2xl p-6 max-w-md w-full flex flex-col gap-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider accent-text">Mobile Setup</p>
+                    <h3 class="text-lg font-bold text-white">Install Momentum on Your Phone</h3>
+                </div>
+                <button onclick="toggleModal('install-modal', false)" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors" aria-label="Close">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-300">
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                    <p class="font-semibold text-white mb-1">1. Open on your phone</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Host this single <code class="text-slate-200">index.html</code> file on Netlify Drop, GitHub Pages, or Vercel, then open the link on your mobile browser.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                    <p class="font-semibold text-white mb-1">2. iPhone (Safari)</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Tap the <span class="text-white font-medium">Share</span> button (square with upward arrow) at the bottom of Safari, scroll down, and tap <span class="text-white font-medium">Add to Home Screen</span>.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                    <p class="font-semibold text-white mb-1">3. Android (Chrome)</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Tap the <span class="text-white font-medium">Menu (⋮)</span> button in the top-right corner of Chrome, then tap <span class="text-white font-medium">Install app</span> or <span class="text-white font-medium">Add to Home screen</span>.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                    <p class="font-semibold text-white mb-1">4. Reminders &amp; Alerts</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Tap the <span class="text-white font-medium">Bell icon</span> in the top bar to enable browser notifications and choose your daily reminder time.</p>
+                </div>
+            </div>
+            <button onclick="toggleModal('install-modal', false)" class="w-full py-3 rounded-xl text-sm font-semibold text-black accent-bg hover:opacity-90 transition-opacity">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- Notifications Settings Modal -->
+    <div id="notif-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="card rounded-2xl p-6 max-w-md w-full flex flex-col gap-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider accent-text">Alerts</p>
+                    <h3 class="text-lg font-bold text-white">Daily Notifications</h3>
+                </div>
+                <button onclick="toggleModal('notif-modal', false)" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors" aria-label="Close">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                <div>
+                    <p class="text-sm font-medium text-white">Permission Status</p>
+                    <p class="text-xs text-slate-400">Used for workout &amp; focus reminders</p>
+                </div>
+                <span id="notif-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Not Set</span>
+            </div>
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                <label for="reminder-time-input" class="text-sm font-medium text-white">Daily Reminder Time</label>
+                <input type="time" id="reminder-time-input" onchange="saveReminderTime(this.value)" class="bg-[#0B0D10] border border-white/15 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="requestNotificationPermission()" class="py-2.5 rounded-xl text-sm font-semibold text-black accent-bg hover:opacity-90 transition-opacity">
+                    Enable Alerts
+                </button>
+                <button onclick="testNotification()" class="py-2.5 rounded-xl text-sm font-semibold text-white bg-white/5 border border-white/15 hover:bg-white/10 transition-colors">
+                    Send Test Alert
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-40 bg-[#0B0D10]/90 backdrop-blur-md border-b border-white/[0.06]">
+        <div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div id="brand-dot" class="w-3 h-3 rounded-full accent-bg shadow-sm"></div>
+                <span class="text-lg font-bold tracking-tight text-white">Momentum</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleModal('notif-modal', true)" title="Notification Settings" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors relative">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <span id="notif-active-dot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-emerald-400"></span>
+                </button>
+                <button onclick="toggleModal('install-modal', true)" title="Install on Phone" class="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Penalty Mode Persistent Banner -->
+        <div id="penalty-banner" class="hidden bg-red-500/15 border-t border-red-500/30 px-4 py-2">
+            <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+                <p class="text-xs font-semibold text-red-400 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    Penalty Mode Active — Makeup tasks pending
+                </p>
+                <button onclick="switchTab('accountability')" class="text-xs font-semibold text-red-300 underline hover:text-white flex-shrink-0">Resolve</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-5 flex flex-col gap-4">
+
+        <!-- ========================= -->
+        <!-- TAB 1: OVERVIEW           -->
+        <!-- ========================= -->
+        <section id="tab-overview" class="tab-panel flex flex-col gap-4">
+            <!-- Greeting & Streak Row -->
+            <div class="flex items-end justify-between">
+                <div>
+                    <p id="overview-date" class="text-xs font-medium text-slate-400 uppercase tracking-wider">Today</p>
+                    <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Daily Summary</h1>
+                </div>
+                <div class="card rounded-xl px-3.5 py-2 flex items-center gap-2">
+                    <span class="text-xs font-medium text-slate-400">Streak</span>
+                    <span id="overview-streak" class="text-base font-bold accent-text tabular-nums">0d</span>
+                </div>
+            </div>
+
+            <!-- Dual Progress Rings Card -->
+            <div class="card rounded-2xl p-5">
+                <div class="grid grid-cols-2 gap-4 items-center">
+                    <!-- Fitness Ring -->
+                    <div class="flex flex-col items-center gap-2.5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" />
+                                <circle id="ring-fitness" class="ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#10B981" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="ring-fitness-pct" class="text-xl font-bold text-white tabular-nums">0%</span>
+                                <span class="text-[10px] font-medium text-slate-400">FITNESS</span>
+                            </div>
+                        </div>
+                        <p id="ring-fitness-sub" class="text-xs text-slate-400">0 / 5 exercises</p>
+                    </div>
+
+                    <!-- Career Focus Ring -->
+                    <div class="flex flex-col items-center gap-2.5">
+                        <div class="relative w-28 h-28 flex items-center justify-center">
+                            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" />
+                                <circle id="ring-focus" class="ring-progress" cx="50" cy="50" r="40" fill="none" stroke="#3B82F6" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="ring-focus-pct" class="text-xl font-bold text-white tabular-nums">0%</span>
+                                <span class="text-[10px] font-medium text-slate-400">FOCUS</span>
+                            </div>
+                        </div>
+                        <p id="ring-focus-sub" class="text-xs text-slate-400">0 / 2 tasks</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Consistency Level Progression Card -->
+            <div class="card rounded-2xl p-5 flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider accent-text">Consistency Level</p>
+                        <h2 id="level-title" class="text-lg font-bold text-white mt-0.5">Level 1 — Foundation</h2>
+                    </div>
+                    <span id="level-points-text" class="text-xs font-semibold text-slate-400 tabular-nums">0 / 100 pts</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
+                    <div id="level-bar" class="h-full accent-bg rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="level-desc" class="text-xs text-slate-400">Complete workouts and deep work sessions to level up and automatically scale your rep and focus targets.</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="switchTab('workouts')" class="card rounded-2xl p-4 text-left hover:bg-[#1A1F28] transition-colors flex flex-col gap-1.5">
+                    <div class="w-9 h-9 rounded-xl accent-soft-bg border flex items-center justify-center accent-text">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m-12 0V8.25m0 3.75v3.75m9-3.75V8.25m0 3.75v3.75"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-white mt-1">Today's Workout</p>
+                    <p id="quick-workout-label" class="text-xs text-slate-400">Upper A · Beginner</p>
+                </button>
+                <button onclick="switchTab('focus')" class="card rounded-2xl p-4 text-left hover:bg-[#1A1F28] transition-colors flex flex-col gap-1.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+                    </div>
+                    <p class="text-sm font-semibold text-white mt-1">Start Deep Work</p>
+                    <p id="quick-focus-label" class="text-xs text-slate-400">25 min session</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- TAB 2: WORKOUTS           -->
+        <!-- ========================= -->
+        <section id="tab-workouts" class="tab-panel hidden flex-col gap-4">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Beginner Hybrid Plan</p>
+                <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">4-Day Calisthenics &amp; Gym</h1>
+            </div>
+
+            <!-- Day Selector Pills -->
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="selectWorkoutDay('day1')" data-day="day1" class="day-pill flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors">Day 1: Upper A</button>
+                <button onclick="selectWorkoutDay('day2')" data-day="day2" class="day-pill flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors">Day 2: Lower A</button>
+                <button onclick="selectWorkoutDay('day3')" data-day="day3" class="day-pill flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors">Day 3: Upper B</button>
+                <button onclick="selectWorkoutDay('day4')" data-day="day4" class="day-pill flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors">Day 4: Lower B</button>
+            </div>
+
+            <!-- Workout Checklist Card -->
+            <div class="card rounded-2xl p-5 flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-2 border-b border-white/[0.07] pb-3.5">
+                    <div>
+                        <h2 id="workout-day-title" class="text-lg font-bold text-white">Upper A — Strength &amp; Control</h2>
+                        <p id="workout-scale-info" class="text-xs accent-text font-medium mt-0.5">Base Beginner Volume · Level 1</p>
+                    </div>
+                    <span id="workout-progress-pill" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/5 text-slate-300 tabular-nums">0/5</span>
+                </div>
+
+                <div id="workout-list" class="flex flex-col gap-2.5"></div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button onclick="completeWorkout()" class="py-3 rounded-xl text-sm font-semibold text-black accent-bg hover:opacity-90 transition-opacity">
+                        Complete Workout
+                    </button>
+                    <button onclick="skipWorkout()" class="py-3 rounded-xl text-sm font-semibold text-red-400 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition-colors">
+                        Skip Workout
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- TAB 3: FOCUS              -->
+        <!-- ========================= -->
+        <section id="tab-focus" class="tab-panel hidden flex-col gap-4">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Career &amp; Deep Work</p>
+                <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Focus Session</h1>
+            </div>
+
+            <!-- Pomodoro Timer Card -->
+            <div class="card rounded-2xl p-6 flex flex-col items-center gap-5">
+                <div class="w-full flex bg-[#0B0D10] p-1 rounded-xl border border-white/[0.08] gap-1">
+                    <button onclick="setTimerMode(25)" data-mins="25" class="timer-mode-btn flex-1 py-2 rounded-lg text-xs font-semibold bg-white/10 text-white transition-colors">25m Focus</button>
+                    <button onclick="setTimerMode(50)" data-mins="50" class="timer-mode-btn flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors">50m Deep</button>
+                    <button onclick="setTimerMode(5)" data-mins="5" class="timer-mode-btn flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-colors">5m Break</button>
+                </div>
+
+                <div id="timer-display" class="text-6xl font-bold tracking-tight text-white tabular-nums py-2">25:00</div>
+
+                <div class="flex w-full gap-2.5">
+                    <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 py-3 rounded-xl text-sm font-semibold text-black accent-bg hover:opacity-90 transition-opacity">
+                        Start
+                    </button>
+                    <button onclick="resetTimer()" class="px-5 py-3 rounded-xl text-sm font-semibold text-slate-300 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                        Reset
+                    </button>
+                </div>
+                <p class="text-xs text-slate-400">Sessions completed: <span id="focus-session-count" class="text-white font-semibold tabular-nums">0</span></p>
+            </div>
+
+            <!-- Daily Focus Tasks Card -->
+            <div class="card rounded-2xl p-5 flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-white">Daily Focus Tasks</h2>
+                    <span id="focus-task-count" class="text-xs text-slate-400 tabular-nums">0/2 done</span>
+                </div>
+                <form id="focus-task-form" class="flex gap-2">
+                    <input type="text" id="focus-task-input" placeholder="Add a priority task..." required class="flex-1 bg-[#0B0D10] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+                    <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-black accent-bg hover:opacity-90 transition-opacity">Add</button>
+                </form>
+                <div id="focus-task-list" class="flex flex-col gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ========================= -->
+        <!-- TAB 4: ACCOUNTABILITY     -->
+        <!-- ========================= -->
+        <section id="tab-accountability" class="tab-panel hidden flex-col gap-4">
+            <div>
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Discipline &amp; Recovery</p>
+                <h1 class="text-2xl font-bold text-white tracking-tight mt-0.5">Accountability</h1>
+            </div>
+
+            <div class="card rounded-2xl p-5 flex flex-col gap-4">
+                <!-- Normal / Clear State -->
+                <div id="penalty-clear-view" class="py-6 flex flex-col items-center text-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <h2 class="text-lg font-bold text-white">You're On Track</h2>
+                    <p class="text-sm text-slate-400 max-w-xs leading-relaxed">No active penalty tasks. Skipping a scheduled workout triggers Penalty Mode with makeup reps, extra focus time, and a quick reflection.</p>
+                    <p class="text-xs text-slate-500 mt-1">Recovery check-ins completed: <span id="recovery-count" class="text-slate-300 font-semibold">0</span></p>
+                </div>
+
+                <!-- Active Penalty Mode View -->
+                <div id="penalty-active-view" class="hidden flex-col gap-4">
+                    <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 flex flex-col gap-1">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-red-400">Penalty Mode Active</p>
+                        <p id="penalty-reason-text" class="text-sm text-red-200">You skipped a scheduled workout. Complete all makeup tasks below to restore normal mode.</p>
+                    </div>
+
+                    <div id="penalty-tasks-list" class="flex flex-col gap-2.5"></div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="reflection-input" class="text-xs font-medium text-slate-300">Quick Reflection Note (required to clear)</label>
+                        <textarea id="reflection-input" rows="2" placeholder="What got in the way today, and how will you stay consistent tomorrow?" oninput="saveReflection(this.value)" class="w-full bg-[#0B0D10] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"></textarea>
+                    </div>
+
+                    <button onclick="clearPenaltyMode()" class="w-full py-3 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-600 transition-colors">
+                        Complete Recovery &amp; Restore Mode
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0B0D10]/95 backdrop-blur-md border-t border-white/[0.08]">
+        <div class="max-w-lg mx-auto grid grid-cols-4 px-2 py-1.5">
+            <button onclick="switchTab('overview')" data-tab="overview" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors accent-text">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="text-[11px] font-medium mt-1">Overview</span>
+            </button>
+            <button onclick="switchTab('workouts')" data-tab="workouts" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m-12 0V8.25m0 3.75v3.75m9-3.75V8.25m0 3.75v3.75"/></svg>
+                <span class="text-[11px] font-medium mt-1">Workouts</span>
+            </button>
+            <button onclick="switchTab('focus')" data-tab="focus" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+                <span class="text-[11px] font-medium mt-1">Focus</span>
+            </button>
+            <button onclick="switchTab('accountability')" data-tab="accountability" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl transition-colors text-slate-400 relative">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="text-[11px] font-medium mt-1">Accountability</span>
+                <span id="nav-penalty-dot" class="hidden absolute top-1.5 right-5 w-2 h-2 rounded-full bg-red-500"></span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // ============================================================
+        // 1. DATA & BEGINNER 4-DAY HYBRID PLAN
+        // ============================================================
+        const STORAGE_KEY = 'momentum_athletic_app_v1';
+
+        const WORKOUT_PLAN = {
+            day1: {
+                short: 'Upper A',
+                title: 'Upper A — Strength & Control',
+                exercises: [
+                    { id: 'd1-1', name: 'Incline Push-Ups', tag: 'Calisthenics', baseSets: 3, baseReps: 8 },
+                    { id: 'd1-2', name: 'Assisted Pull-Ups (Band / Machine)', tag: 'Calisthenics', baseSets: 3, baseReps: 6 },
+                    { id: 'd1-3', name: 'Dumbbell Bench Press', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd1-4', name: 'Seated Cable Row', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd1-5', name: 'Face Pulls', tag: 'Gym', baseSets: 2, baseReps: 15 }
+                ]
+            },
+            day2: {
+                short: 'Lower A',
+                title: 'Lower A — Quads & Core',
+                exercises: [
+                    { id: 'd2-1', name: 'Goblet Squat', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd2-2', name: 'Reverse Lunges', tag: 'Calisthenics', baseSets: 3, baseReps: 8, perSide: true },
+                    { id: 'd2-3', name: 'Leg Press', tag: 'Gym', baseSets: 3, baseReps: 12 },
+                    { id: 'd2-4', name: 'Hanging Knee Raises / Dead Bugs', tag: 'Calisthenics', baseSets: 3, baseReps: 12 },
+                    { id: 'd2-5', name: 'Standing Calf Raises', tag: 'Gym', baseSets: 3, baseReps: 15 }
+                ]
+            },
+            day3: {
+                short: 'Upper B',
+                title: 'Upper B — Vertical & Posture',
+                exercises: [
+                    { id: 'd3-1', name: 'Pike Push-Ups', tag: 'Calisthenics', baseSets: 3, baseReps: 6 },
+                    { id: 'd3-2', name: 'Incline Dumbbell Press', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd3-3', name: 'Lat Pulldown', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd3-4', name: 'Single-Arm Dumbbell Row', tag: 'Gym', baseSets: 3, baseReps: 10, perSide: true },
+                    { id: 'd3-5', name: 'Dumbbell Lateral Raises', tag: 'Gym', baseSets: 3, baseReps: 12 }
+                ]
+            },
+            day4: {
+                short: 'Lower B',
+                title: 'Lower B — Posterior & Balance',
+                exercises: [
+                    { id: 'd4-1', name: 'Dumbbell Romanian Deadlift', tag: 'Gym', baseSets: 3, baseReps: 10 },
+                    { id: 'd4-2', name: 'Box Squat', tag: 'Calisthenics', baseSets: 3, baseReps: 10 },
+                    { id: 'd4-3', name: 'Hamstring Curl Machine', tag: 'Gym', baseSets: 3, baseReps: 12 },
+                    { id: 'd4-4', name: 'Plank Hold', tag: 'Calisthenics', baseSets: 3, baseReps: 30, unit: 'sec' },
+                    { id: 'd4-5', name: 'Seated Calf Raises', tag: 'Gym', baseSets: 3, baseReps: 15 }
+                ]
+            }
+        };
+
+        const LEVEL_TITLES = [
+            'Foundation',
+            'Consistent',
+            'Momentum',
+            'Dedicated',
+            'Athlete',
+            'Unstoppable'
+        ];
+
+        const DEFAULT_STATE = {
+            level: 1,
+            points: 0,
+            streak: 0,
+            recoveryCount: 0,
+            selectedDay: 'day1',
+            completedExercises: {},
+            focusSessions: 0,
+            focusTasks: [
+                { id: 'ft-1', text: 'Complete one 25-minute deep work block', done: false },
+                { id: 'ft-2', text: 'Review tomorrow’s top priority', done: false }
+            ],
+            penaltyActive: false,
+            penaltyReason: '',
+            penaltyTasks: [],
+            reflectionNote: '',
+            reminderTime: '07:00'
+        };
+
+        let state = loadState();
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+            } catch (e) {
+                return structuredClone(DEFAULT_STATE);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function getLevelTitle(level) {
+            return LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
+        }
+
+        function getScaledExerciseText(ex) {
+            const extraReps = Math.max(0, state.level - 1) * (ex.unit === 'sec' ? 5 : 1);
+            const extraSets = state.level >= 4 ? 1 : 0;
+            const sets = ex.baseSets + extraSets;
+            const reps = ex.baseReps + extraReps;
+            const unit = ex.unit ? ` ${ex.unit}` : ' reps';
+            const side = ex.perSide ? ' / side' : '';
+            return `${sets} sets × ${reps}${unit}${side}`;
+        }
+
+        function addPoints(amount, message) {
+            state.points += amount;
+            while (state.points >= 100) {
+                state.points -= 100;
+                state.level += 1;
+                showToast(`Level up! You reached Level ${state.level} — ${getLevelTitle(state.level)}.`);
+                sendNotification('Consistency Level Up!', `You reached Level ${state.level} (${getLevelTitle(state.level)}). Targets scaled slightly.`);
+            }
+            if (message) showToast(message);
+            saveState();
+            renderAll();
+        }
+
+        // ============================================================
+        // 2. UI HELPERS, MODALS & NOTIFICATIONS
+        // ============================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => {
+                p.classList.add('hidden');
+                p.classList.remove('flex');
+            });
+            const active = document.getElementById(`tab-${tabName}`);
+            if (active) {
+                active.classList.remove('hidden');
+                active.classList.add('flex');
+            }
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('accent-text', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+            });
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden', !show);
+            el.classList.toggle('flex', show);
+        }
+
+        function showToast(text, isAlert = false) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl text-xs font-semibold text-center border shadow-xl backdrop-blur-md transition-all duration-300 ${
+                isAlert
+                    ? 'bg-red-950/95 border-red-500/50 text-red-200'
+                    : 'bg-[#14181F]/95 border-white/15 text-white'
+            }`;
+            toast.textContent = text;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Notifications are not supported in this browser.', true);
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                updateNotificationBadge();
+                if (perm === 'granted') {
+                    showToast('Daily reminders enabled.');
+                    sendNotification('Momentum Alerts Enabled', 'You will receive reminders for your workouts and focus sessions.');
+                } else {
+                    showToast('Notification permission denied.', true);
+                }
+            });
+        }
+
+        function sendNotification(title, body) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    new Notification(title, { body });
+                } catch (e) {}
+            }
+        }
+
+        function testNotification() {
+            if (!('Notification' in window)) {
+                showToast('Notifications are not supported in this browser.', true);
+                return;
+            }
+            if (Notification.permission !== 'granted') {
+                requestNotificationPermission();
+                return;
+            }
+            sendNotification('Momentum Reminder', 'Time for your hybrid workout and daily deep work session.');
+            showToast('Test notification sent.');
+        }
+
+        function saveReminderTime(val) {
+            state.reminderTime = val;
+            saveState();
+            showToast(`Daily reminder saved for ${val}`);
+        }
+
+        function updateNotificationBadge() {
+            const granted = 'Notification' in window && Notification.permission === 'granted';
+            document.getElementById('notif-active-dot').classList.toggle('hidden', !granted);
+            const badge = document.getElementById('notif-status-badge');
+            if (badge) {
+                badge.textContent = granted ? 'Enabled' : (typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'Blocked' : 'Off');
+                badge.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${granted ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-slate-300'}`;
+            }
+        }
+
+        setInterval(() => {
+            if (!state.reminderTime) return;
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            if (hhmm === state.reminderTime && now.getSeconds() < 10) {
+                sendNotification('Momentum Daily Check-In', 'Stay consistent today — complete your workout and focus goals.');
+            }
+        }, 10000);
+
+        // ============================================================
+        // 3. WORKOUTS
+        // ============================================================
+        function selectWorkoutDay(dayKey) {
+            state.selectedDay = dayKey;
+            saveState();
+            renderAll();
+        }
+
+        function toggleExercise(exId) {
+            state.completedExercises[exId] = !state.completedExercises[exId];
+            saveState();
+            renderAll();
+        }
+
+        function completeWorkout() {
+            const plan = WORKOUT_PLAN[state.selectedDay];
+            const done = plan.exercises.filter(e => state.completedExercises[e.id]).length;
+            if (done < plan.exercises.length) {
+                showToast('Check off all exercises to complete the workout.', true);
+                return;
+            }
+            state.streak += 1;
+            addPoints(40, `Workout complete! Streak: ${state.streak} day${state.streak === 1 ? '' : 's'}.`);
+            sendNotification('Workout Complete', `Great work! Current streak: ${state.streak} days.`);
+        }
+
+        function skipWorkout() {
+            state.penaltyActive = true;
+            state.penaltyReason = `Skipped ${WORKOUT_PLAN[state.selectedDay].short} workout`;
+            state.penaltyTasks = [
+                { id: 'pt-1', text: '30 extra push-ups or bodyweight squats', done: false },
+                { id: 'pt-2', text: '+15 minutes of extra Deep Work focus', done: false }
+            ];
+            state.reflectionNote = '';
+            saveState();
+            renderAll();
+            switchTab('accountability');
+            showToast('Penalty Mode activated. Complete makeup tasks to recover.', true);
+            sendNotification('Accountability Alert', 'Penalty Mode is active. Complete your makeup tasks to restore normal mode.');
+        }
+
+        // ============================================================
+        // 4. FOCUS TIMER & TASKS
+        // ============================================================
+        let timerInterval = null;
+        let timerModeMinutes = 25;
+        let timerSecondsLeft = 25 * 60;
+        let timerRunning = false;
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
+            const s = String(timerSecondsLeft % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+        }
+
+        function setTimerMode(mins) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerModeMinutes = mins;
+            timerSecondsLeft = mins * 60;
+            document.getElementById('timer-toggle-btn').textContent = 'Start';
+            updateTimerDisplay();
+            document.querySelectorAll('.timer-mode-btn').forEach(btn => {
+                const active = parseInt(btn.dataset.mins, 10) === mins;
+                btn.className = `timer-mode-btn flex-1 py-2 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-white/10 text-white' : 'text-slate-400 hover:text-white'}`;
+            });
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle-btn');
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.textContent = 'Resume';
+                return;
+            }
+            timerRunning = true;
+            btn.textContent = 'Pause';
+            timerInterval = setInterval(() => {
+                timerSecondsLeft -= 1;
+                updateTimerDisplay();
+                if (timerSecondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerRunning = false;
+                    btn.textContent = 'Start';
+                    if (timerModeMinutes >= 25) {
+                        state.focusSessions += 1;
+                        addPoints(25, 'Focus session complete! +25 consistency pts.');
+                        sendNotification('Focus Session Complete', 'Nice work staying locked in.');
+                    } else {
+                        showToast('Break finished. Ready to focus again.');
+                    }
+                    timerSecondsLeft = timerModeMinutes * 60;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSecondsLeft = timerModeMinutes * 60;
+            document.getElementById('timer-toggle-btn').textContent = 'Start';
+            updateTimerDisplay();
+        }
+
+        document.getElementById('focus-task-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const input = document.getElementById('focus-task-input');
+            const text = input.value.trim();
+            if (!text) return;
+            state.focusTasks.unshift({ id: 'ft-' + Date.now(), text, done: false });
+            input.value = '';
+            saveState();
+            renderAll();
+        });
+
+        function toggleFocusTask(id) {
+            const task = state.focusTasks.find(t => t.id === id);
+            if (!task) return;
+            task.done = !task.done;
+            if (task.done) {
+                addPoints(10, 'Task completed!');
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        function deleteFocusTask(id) {
+            state.focusTasks = state.focusTasks.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        // ============================================================
+        // 5. ACCOUNTABILITY / PENALTY MODE
+        // ============================================================
+        function togglePenaltyTask(id) {
+            const task = state.penaltyTasks.find(t => t.id === id);
+            if (!task) return;
+            task.done = !task.done;
+            saveState();
+            renderAccountability();
+        }
+
+        function saveReflection(val) {
+            state.reflectionNote = val;
+            saveState();
+        }
+
+        function clearPenaltyMode() {
+            const allChecked = state.penaltyTasks.every(t => t.done);
+            if (!allChecked) {
+                showToast('Check off all makeup tasks first.', true);
+                return;
+            }
+            if (!state.reflectionNote.trim()) {
+                showToast('Add a quick reflection note to clear Penalty Mode.', true);
+                return;
+            }
+            state.penaltyActive = false;
+            state.penaltyTasks = [];
+            state.reflectionNote = '';
+            state.recoveryCount += 1;
+            addPoints(20, 'Penalty cleared! Recovery check-in logged.');
+            sendNotification('Normal Mode Restored', 'Good accountability. You are back on track.');
+            switchTab('overview');
+        }
+
+        // ============================================================
+        // 6. MASTER RENDER
+        // ============================================================
+        function renderAll() {
+            document.body.classList.toggle('penalty-active', state.penaltyActive);
+            document.getElementById('penalty-banner').classList.toggle('hidden', !state.penaltyActive);
+            document.getElementById('nav-penalty-dot').classList.toggle('hidden', !state.penaltyActive);
+
+            // Date label
+            const today = new Date();
+            document.getElementById('overview-date').textContent = today.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+
+            // Rings
+            const plan = WORKOUT_PLAN[state.selectedDay];
+            const fitDone = plan.exercises.filter(e => state.completedExercises[e.id]).length;
+            const fitTotal = plan.exercises.length;
+            const fitPct = fitTotal ? Math.round((fitDone / fitTotal) * 100) : 0;
+
+            const focusDone = state.focusTasks.filter(t => t.done).length;
+            const focusTotal = state.focusTasks.length;
+            const focusPct = focusTotal ? Math.round((focusDone / focusTotal) * 100) : 0;
+
+            const circ = 251.2;
+            const fitRing = document.getElementById('ring-fitness');
+            fitRing.style.strokeDashoffset = circ - (fitPct / 100) * circ;
+            fitRing.setAttribute('stroke', state.penaltyActive ? '#EF4444' : '#10B981');
+            document.getElementById('ring-fitness-pct').textContent = `${fitPct}%`;
+            document.getElementById('ring-fitness-sub').textContent = `${fitDone} / ${fitTotal} exercises`;
+
+            const focusRing = document.getElementById('ring-focus');
+            focusRing.style.strokeDashoffset = circ - (focusPct / 100) * circ;
+            document.getElementById('ring-focus-pct').textContent = `${focusPct}%`;
+            document.getElementById('ring-focus-sub').textContent = `${focusDone} / ${focusTotal} tasks`;
+
+            // Overview stats & level
+            document.getElementById('overview-streak').textContent = `${state.streak}d`;
+            document.getElementById('level-title').textContent = `Level ${state.level} — ${getLevelTitle(state.level)}`;
+            document.getElementById('level-points-text').textContent = `${state.points} / 100 pts`;
+            document.getElementById('level-bar').style.width = `${Math.min(100, state.points)}%`;
+            document.getElementById('quick-workout-label').textContent = `${plan.short} · Level ${state.level}`;
+            document.getElementById('quick-focus-label').textContent = `${25 + Math.min(25, (state.level - 1) * 5)} min target`;
+
+            document.getElementById('reminder-time-input').value = state.reminderTime || '07:00';
+
+            renderWorkouts();
+            renderFocus();
+            renderAccountability();
+            updateNotificationBadge();
+        }
+
+        function renderWorkouts() {
+            const plan = WORKOUT_PLAN[state.selectedDay];
+            document.getElementById('workout-day-title').textContent = plan.title;
+            document.getElementById('workout-scale-info').textContent = `Scaled for Level ${state.level} (${getLevelTitle(state.level)})`;
+
+            const doneCount = plan.exercises.filter(e => state.completedExercises[e.id]).length;
+            document.getElementById('workout-progress-pill').textContent = `${doneCount}/${plan.exercises.length}`;
+
+            document.querySelectorAll('.day-pill').forEach(pill => {
+                const active = pill.dataset.day === state.selectedDay;
+                pill.className = `day-pill flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                    active
+                        ? 'accent-bg text-black border-transparent'
+                        : 'bg-[#14181F] text-slate-400 border-white/[0.08] hover:text-white'
+                }`;
+            });
+
+            document.getElementById('workout-list').innerHTML = plan.exercises.map(ex => {
+                const checked = !!state.completedExercises[ex.id];
+                const tagClass = ex.tag === 'Calisthenics'
+                    ? 'text-teal-400 bg-teal-500/10 border-teal-500/20'
+                    : 'text-slate-300 bg-white/5 border-white/10';
+                return `
+                    <button onclick="toggleExercise('${ex.id}')" class="w-full text-left flex items-center gap-3 p-3.5 rounded-xl border transition-all ${checked ? 'bg-white/[0.02] border-white/[0.05] opacity-60' : 'bg-[#0B0D10] border-white/[0.08] hover:border-white/20'}">
+                        <span class="w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 text-xs font-bold ${checked ? 'accent-bg border-transparent text-black' : 'border-slate-600'}">
+                            ${checked ? '✓' : ''}
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium truncate ${checked ? 'line-through text-slate-500' : 'text-white'}">${ex.name}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">${getScaledExerciseText(ex)}</p>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${tagClass} flex-shrink-0">${ex.tag}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderFocus() {
+            document.getElementById('focus-session-count').textContent = state.focusSessions;
+            const done = state.focusTasks.filter(t => t.done).length;
+            document.getElementById('focus-task-count').textContent = `${done}/${state.focusTasks.length} done`;
+
+            const list = document.getElementById('focus-task-list');
+            if (!state.focusTasks.length) {
+                list.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No focus tasks added yet.</p>`;
+                return;
+            }
+            list.innerHTML = state.focusTasks.map(t => `
+                <div class="flex items-center gap-3 p-3 rounded-xl border ${t.done ? 'bg-white/[0.02] border-white/[0.05] opacity-60' : 'bg-[#0B0D10] border-white/[0.08]'}">
+                    <button onclick="toggleFocusTask('${t.id}')" class="w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 text-xs font-bold ${t.done ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-600'}">${t.done ? '✓' : ''}</button>
+                    <span class="flex-1 text-sm truncate ${t.done ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.text)}</span>
+                    <button onclick="deleteFocusTask('${t.id}')" class="text-slate-500 hover:text-red-400 px-1.5 text-sm" aria-label="Delete task">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function renderAccountability() {
+            const clearView = document.getElementById('penalty-clear-view');
+            const activeView = document.getElementById('penalty-active-view');
+            document.getElementById('recovery-count').textContent = state.recoveryCount;
+
+            if (!state.penaltyActive) {
+                clearView.classList.remove('hidden');
+                activeView.classList.add('hidden');
+                activeView.classList.remove('flex');
+                return;
+            }
+
+            clearView.classList.add('hidden');
+            activeView.classList.remove('hidden');
+            activeView.classList.add('flex');
+            document.getElementById('penalty-reason-text').textContent = `${state.penaltyReason}. Complete all makeup tasks and add a reflection note to restore normal mode.`;
+            document.getElementById('reflection-input').value = state.reflectionNote || '';
+
+            document.getElementById('penalty-tasks-list').innerHTML = state.penaltyTasks.map(t => `
+                <button onclick="togglePenaltyTask('${t.id}')" class="w-full text-left flex items-center gap-3 p-3.5 rounded-xl border transition-all ${t.done ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-[#0B0D10] border-red-500/30'}">
+                    <span class="w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 text-xs font-bold ${t.done ? 'bg-emerald-500 border-emerald-500 text-black' : 'border-red-400'}">${t.done ? '✓' : ''}</span>
+                    <span class="text-sm font-medium ${t.done ? 'line-through text-emerald-300' : 'text-white'}">${t.text}</span>
+                </button>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        // Initialize
+        renderAll();
+        updateTimerDisplay();
+    </script>
+</body>
+</html>
